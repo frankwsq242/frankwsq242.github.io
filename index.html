@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siqi (Frank) Wang</title>
+<meta name="description" content="Siqi (Frank) Wang — agentic robot evaluation, real-to-sim-to-real, contact-rich manipulation.">
+<meta property="og:title" content="Siqi (Frank) Wang">
+<meta property="og:image" content="assets/img/office-door.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23141414'/><text x='50%' y='57%' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-style='italic' font-size='34' fill='%23FAF9F6'>W</text></svg>">
+<link rel="preload" href="assets/fonts/newsreader-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-wght.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Newsreader"; src: url(assets/fonts/newsreader-wght.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Newsreader"; src: url(assets/fonts/newsreader-wght-italic.woff2) format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url(assets/fonts/inter-wght.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+  :root {
+    --bg: #FAF9F6; --text: #141414; --muted: #6E6A63; --faint: #9A958C; --line: #E4E0D8; --panel: #F2F0EA;
+    --accent: #1F3B73; --accent-soft: #E3E8F2; --warm: #B8642A; --plate: transparent;
+    --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131312; --text: #ECEAE4; --muted: #A29D94; --faint: #77736C; --line: #2A2926; --panel: #1B1A18;
+            --accent: #A9BDEB; --accent-soft: #232B3D; --warm: #E3965A; --plate: #F4F2EC; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.65 var(--sans);
+         font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  ::selection { background: var(--accent-soft); }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--line); text-underline-offset: 4px; transition: text-decoration-color .2s, color .2s; }
+  a:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+  /* ---------- layout: sticky identity column + reading column ---------- */
+  .page { max-width: 1160px; margin: 0 auto; padding: 96px 40px 64px; display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 88px; }
+  .side { position: sticky; top: 96px; align-self: start; }
+  .main { max-width: 720px; }
+
+  .avatar { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; display: block; margin-bottom: 22px; }
+  h1 { font: 400 34px/1.08 var(--serif); letter-spacing: -.015em; margin: 0 0 14px; }
+  h1 i { font-style: italic; color: var(--muted); }
+  .role { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .role b { display: block; font-weight: 500; color: var(--text); }
+  .role span { display: block; margin-top: 8px; }
+  .nav { list-style: none; margin: 36px 0 0; padding: 0; font-size: 13px; letter-spacing: .02em; }
+  .nav li { border-top: 1px solid var(--line); }
+  .nav li:last-child { border-bottom: 1px solid var(--line); }
+  .nav a { display: flex; justify-content: space-between; padding: 9px 0; text-decoration: none; color: var(--muted); }
+  .nav a span { color: var(--faint); font-variant-numeric: tabular-nums; }
+  .nav a:hover, .nav a.on { color: var(--text); }
+  .social { display: flex; gap: 18px; margin-top: 22px; font-size: 13px; }
+
+  /* ---------- lead ---------- */
+  .lead { font: 400 23px/1.5 var(--serif); letter-spacing: -.005em; margin: 0 0 18px; }
+  .lead em { font-style: italic; }
+  .sub { color: var(--muted); margin: 0; max-width: 38em; }
+  /* ---------- sections ---------- */
+  section.block { margin-top: 112px; scroll-margin-top: 48px; }
+  .label { display: flex; align-items: baseline; gap: 14px; margin: 0 0 36px; padding-top: 14px; border-top: 1px solid var(--line);
+           font: 500 11.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .label span { font-variant-numeric: tabular-nums; color: var(--faint); letter-spacing: .06em; }
+
+  .project { margin-bottom: 96px; padding-top: 20px; border-top: 2px solid var(--text); counter-increment: proj; }
+  .project:last-child { margin-bottom: 0; }
+  .project h3 { font: 500 34px/1.12 var(--serif); letter-spacing: -.015em; margin: 0 0 20px; }
+  .project h3::before { content: "Project " counter(proj, decimal-leading-zero); display: block; margin-bottom: 10px; font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .meta { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 18px; font-size: 12.5px; color: var(--muted); }
+  .meta span + span::before { content: "·"; margin: 0 9px; color: var(--faint); }
+  .project > p { margin: 0 0 28px; max-width: 40em; }
+  .more { display: inline-flex; gap: 18px; margin-top: 2px; font-size: 14px; }
+  .more a { text-decoration-color: var(--faint); }
+
+  .vis { display: grid; gap: 18px; }
+  .vis.two { grid-template-columns: 1fr 1fr; }
+  video, img.media { display: block; width: 100%; border-radius: 3px; background: #0d0d0d; }
+  video { aspect-ratio: 16/9; object-fit: cover; }
+  figure { margin: 0; counter-increment: fig; }
+  .main { counter-reset: fig proj; }
+  figcaption { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--muted); max-width: 46em; }
+  figcaption::before { content: "Fig. " counter(fig); font-weight: 600; color: var(--text); margin-right: 8px; font-variant-numeric: tabular-nums; }
+  .panel { background: var(--panel); border-radius: 3px; padding: 22px 22px 16px; }
+  img.diagram { display: block; width: 100%; background: #fff; border-radius: 3px; padding: 12px; }
+  .credit { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+
+  /* ---------- experience / education ---------- */
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { display: grid; grid-template-columns: 96px 1fr; gap: 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .rows li:last-child { border-bottom: 1px solid var(--line); }
+  .when { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .what b { font: 500 16px/1.4 var(--sans); }
+  .what i { font-style: normal; color: var(--muted); }
+  .what span { display: block; margin-top: 3px; font-size: 14.5px; color: var(--muted); }
+
+  .edu { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .edu li { border-top: 1px solid var(--text); padding-top: 22px; }
+  .edu .logo { height: 72px; display: flex; align-items: center; }
+  .edu .logo img { display: block; height: 44px; width: auto; background: var(--plate); padding: 0; border-radius: 3px; }
+  .edu .logo img.umich { height: 38px; }
+  @media (prefers-color-scheme: dark) { .edu .logo img { padding: 9px 12px; height: 62px; } .edu .logo img.umich { height: 56px; } }
+  .edu h4 { font: 400 21px/1.25 var(--serif); margin: 18px 0 4px; }
+  .edu p { margin: 0; font-size: 14px; color: var(--muted); }
+  .edu .yr { font-variant-numeric: tabular-nums; }
+
+  .claim { font: 400 21px/1.5 var(--serif); margin: 0 0 32px; max-width: 34em; }
+  .claim + figure.panel { margin-bottom: 72px; }
+  .steps { list-style: none; margin: 0 0 56px; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--line); }
+  .steps li { padding: 14px 10px 0 0; position: relative; }
+  .steps li::before { content: ""; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--bg); border: 1px solid var(--faint); }
+  .steps li.end::before { background: var(--accent); border-color: var(--accent); }
+  .steps b { display: block; font: 500 12px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); margin-bottom: 6px; }
+  .steps span { font-size: 13.5px; line-height: 1.4; display: block; }
+  .wins { list-style: none; margin: 0 0 28px; padding: 0; }
+  .wins li { display: grid; grid-template-columns: 96px 1fr 28px 1.25fr; align-items: baseline; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .wins li:last-child { border-bottom: 1px solid var(--line); }
+  .wins .what-l { font: 500 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .wins .from { font: 400 19px/1.3 var(--serif); color: var(--muted); }
+  .wins .arr { color: var(--accent); text-align: center; }
+  .wins .to { font: 400 19px/1.3 var(--serif); }
+  footer { margin-top: 120px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px;
+           font-size: 12px; color: var(--faint); }
+
+  /* ---------- svg charts and diagram ---------- */
+  .c-grid { stroke: var(--line); stroke-width: 1; }
+  .c-ax, .c-ax2 { font: 11px var(--sans); fill: var(--muted); }
+  .c-ax2 { font-size: 12.5px; fill: var(--text); }
+  .c-lab { font: 600 10.5px var(--sans); fill: var(--muted); letter-spacing: .08em; }
+  .c-band { fill: var(--accent-soft); opacity: .7; }
+  .c-line { fill: none; stroke: var(--accent); stroke-width: 2.25; stroke-linejoin: round; }
+  .c-dot { fill: var(--accent); }
+  .c-big { font: 400 17px var(--serif); fill: var(--text); }
+  .c-track { fill: var(--line); }
+  .c-force { fill: var(--warm); }
+  .c-bar-m { fill: var(--faint); opacity: .6; }
+  .c-bar-hi { fill: var(--accent); }
+  .c-bar-base { fill: var(--text); opacity: .75; }
+  .c-val { font: 600 12px var(--sans); fill: var(--text); }
+  .f-box { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+  .f-loop { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+  .f-out { fill: var(--text); }
+  .f-t { font: 500 13px var(--sans); fill: var(--text); }
+  .f-s { font: 11px var(--sans); fill: var(--muted); }
+  .f-out-t { font: 500 13px var(--sans); fill: var(--bg); }
+  .f-out-s { font: 11px var(--sans); fill: var(--bg); opacity: .75; }
+  .f-n { font: 500 10px var(--sans); fill: var(--faint); }
+  .f-a { stroke: var(--faint); stroke-width: 1.2; fill: none; }
+  .f-al { stroke: var(--accent); stroke-width: 1.4; fill: none; }
+  .f-lbl { font: 500 11px var(--sans); fill: var(--accent); }
+  .f-head { font: italic 400 17px var(--serif); fill: var(--text); }
+  .flow-list { display: none; margin: 0; font-size: 15px; line-height: 1.6; }
+  .flow-list span { color: var(--muted); font-size: 13.5px; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1080px) {
+    .page { grid-template-columns: 1fr; gap: 0; padding: 64px 28px 48px; max-width: 776px; }
+    .side { position: static; margin-bottom: 56px; }
+    .who { display: flex; align-items: center; gap: 20px; }
+    .avatar { margin: 0; }
+    .nav { display: none; }
+  }
+  @media (max-width: 600px) {
+    .page { padding: 44px 20px 40px; }
+    h1 { font-size: 30px; }
+    .lead { font-size: 20px; }
+    section.block { margin-top: 80px; }
+    .project { margin-bottom: 72px; }
+    .project h3 { font-size: 28px; }
+    .vis.two, .edu { grid-template-columns: 1fr; }
+    .claim { font-size: 19px; }
+    .steps { grid-template-columns: 1fr 1fr 1fr; row-gap: 20px; border-top: 0; }
+    .steps li { border-top: 1px solid var(--line); }
+    .wins li { grid-template-columns: 1fr; gap: 2px; }
+    .wins .arr { display: none; }
+    .wins .from::after { content: " →"; color: var(--accent); }
+    .rows li { grid-template-columns: 1fr; gap: 2px; }
+    .flow-svg { display: none; }
+    .flow-list { display: block; }
+    footer { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <aside class="side">
+    <div class="who">
+      <img class="avatar" src="assets/img/portrait.jpg" width="76" height="76" alt="Siqi (Frank) Wang">
+      <div>
+        <h1>Siqi <i>(Frank)</i><br>Wang</h1>
+        <p class="role"><b>Agentic robot engineering</b>Founding Engineer, Alchedata<br>Research Assistant, Hybrid Robotics Lab, UC Berkeley</p>
+      </div>
+    </div>
+    <ul class="nav">
+      <li><a href="#agents">Agents <span>01</span></a></li>
+      <li><a href="#stack">Full stack <span>02</span></a></li>
+      <li><a href="#learning">Robot learning <span>03</span></a></li>
+      <li><a href="#experience">Experience <span>04</span></a></li>
+      <li><a href="#education">Education <span>05</span></a></li>
+    </ul>
+    <div class="social">
+      <a href="https://github.com/frankwsq242" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/siqi-frank-wang-6a5208259/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <p class="lead">I use coding agents to build, test and fix robot skills, then ship them to real robots.</p>
+
+    <section class="block" id="agents">
+      <h2 class="label"><span>01</span>Agents do the engineering</h2>
+      <p class="claim">Agents rebuild a real site in simulation, test the robot there, and fix what fails.</p>
+      <figure class="panel">
+        <svg class="flow-svg" viewBox="0 0 780 240" width="100%" role="img" aria-label="Pipeline: capture, digital twin, tasks and benchmarks, then an agent loop of evaluate, diagnose and revise, then deploy when held-out trials pass">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--faint)"/></marker>
+            <marker id="ahl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+          </defs>
+          <rect class="f-box" x="2" y="24" width="128" height="62" rx="3"/><text class="f-n" x="14" y="42">1</text><text class="f-t" x="66" y="56" text-anchor="middle">Capture</text><text class="f-s" x="66" y="73" text-anchor="middle">phone video + depth</text>
+          <rect class="f-box" x="164" y="24" width="128" height="62" rx="3"/><text class="f-n" x="176" y="42">2</text><text class="f-t" x="228" y="56" text-anchor="middle">Digital twin</text><text class="f-s" x="228" y="73" text-anchor="middle">rebuilt in Isaac Sim</text>
+          <rect class="f-box" x="326" y="24" width="128" height="62" rx="3"/><text class="f-n" x="338" y="42">3</text><text class="f-t" x="390" y="56" text-anchor="middle">Benchmarks</text><text class="f-s" x="390" y="73" text-anchor="middle">tasks + success checks</text>
+          <rect class="f-loop" x="488" y="24" width="128" height="62" rx="3"/><text class="f-n" x="500" y="42">4</text><text class="f-t" x="552" y="56" text-anchor="middle">Evaluate</text><text class="f-s" x="552" y="73" text-anchor="middle">logged, replayable</text>
+          <rect class="f-out" x="650" y="24" width="128" height="62" rx="3"/><text class="f-out-t" x="714" y="56" text-anchor="middle">Deploy</text><text class="f-out-s" x="714" y="73" text-anchor="middle">real robot on site</text>
+          <path class="f-a" d="M130,55 H162" marker-end="url(#ah)"/>
+          <path class="f-a" d="M292,55 H324" marker-end="url(#ah)"/>
+          <path class="f-a" d="M454,55 H486" marker-end="url(#ah)"/>
+          <path class="f-a" d="M616,55 H648" marker-end="url(#ah)"/><text class="f-s" x="632" y="47" text-anchor="middle">pass</text>
+          <rect class="f-loop" x="488" y="164" width="128" height="62" rx="3"/><text class="f-n" x="500" y="182">5</text><text class="f-t" x="552" y="196" text-anchor="middle">Diagnose</text><text class="f-s" x="552" y="213" text-anchor="middle">agent reads the logs</text>
+          <rect class="f-loop" x="326" y="164" width="128" height="62" rx="3"/><text class="f-n" x="338" y="182">6</text><text class="f-t" x="390" y="196" text-anchor="middle">Revise</text><text class="f-s" x="390" y="213" text-anchor="middle">skill or checkpoint</text>
+          <path class="f-al" d="M552,86 V162" marker-end="url(#ahl)"/><text class="f-lbl" x="560" y="128">fail</text>
+          <path class="f-al" d="M488,195 H456" marker-end="url(#ahl)"/>
+          <path class="f-al" d="M420,164 C440,120 470,100 500,88" marker-end="url(#ahl)"/><text class="f-lbl" x="420" y="128" text-anchor="end">re-test</text>
+          <text class="f-head" x="2" y="188">The agent loop</text>
+          <text class="f-s" x="2" y="207">Coding agents repeat 4 → 5 → 6</text>
+          <text class="f-s" x="2" y="222">until the task passes held-out trials.</text>
+        </svg>
+        <p class="flow-list"><b>Capture → Twin → Benchmark → Evaluate → Diagnose → Revise → Deploy</b><br><span>Steps 4–6 repeat until the task passes.</span></p>
+        <figcaption>Real to sim to real. Real failures go back into the loop.</figcaption>
+      </figure>
+
+      <article class="project">
+        <h3>Real office → simulation</h3>
+        <div class="vis">
+          <video data-src="assets/video/office-door.mp4" poster="assets/img/office-door.jpg" muted loop playsinline preload="none" aria-label="Dexmate Vega opening a sliding door in an Isaac Sim reconstruction of a real office"></video>
+          <figure>
+            <img class="media" src="assets/img/office-real-vs-sim.jpg" loading="lazy" alt="Office doorway: phone footage on the left, Isaac Sim reconstruction on the right">
+            <figcaption>Phone video vs. simulation.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="project">
+        <h3>Data-center tasks</h3>
+        <div class="vis">
+          <figure>
+            <video data-src="assets/video/dc-psu-swap.mp4" poster="assets/img/dc-psu-swap.jpg" muted loop playsinline preload="none" aria-label="Dexmate Vega swapping a power-supply module in a simulated data hall, using both hands"></video>
+            <figcaption>Power-supply hot-swap</figcaption>
+          </figure>
+          <div class="vis two">
+            <figure>
+              <video data-src="assets/video/dc-tray-swap.mp4" poster="assets/img/dc-tray-swap.jpg" muted loop playsinline preload="none" aria-label="Dexmate Vega swapping a compute tray with both arms in a simulated rack"></video>
+              <figcaption>Tray swap</figcaption>
+            </figure>
+            <figure>
+              <video data-src="assets/video/dc-reseat.mp4" poster="assets/img/dc-reseat.jpg" muted loop playsinline preload="none" aria-label="Dexmate Vega pulling out a 1U device and pushing it back in"></video>
+              <figcaption>1U reseat</figcaption>
+            </figure>
+          </div>
+          <p class="credit">Assets: NVIDIA SimReady and SimReady DSX (CC BY 4.0), Vertiv SimReady (CC BY 4.0), Dexmate Vega-1 URDF (Apache-2.0), NVIDIA Omniverse Data Center Assets Pack.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="block" id="stack">
+      <h2 class="label"><span>02</span>Full stack, sim to real</h2>
+      <p class="claim">Trained only in simulation. Ran zero-shot on the real robot, stairs included.</p>
+      <ol class="steps">
+        <li><b>Nov 4</b><span>Sim built</span></li>
+        <li><b>Nov 7</b><span>Walks 1&nbsp;km</span></li>
+        <li><b>Nov 9</b><span>On robot computer</span></li>
+        <li><b>Nov 17</b><span>Stairs fixed</span></li>
+        <li><b>Dec 3</b><span>Mounts printed</span></li>
+        <li class="end"><b>Dec 12</b><span>Hong Kong final</span></li>
+      </ol>
+      <article class="project">
+        <h3>ATEC 2026 · Unitree A2 + arm</h3>
+        <div class="vis two">
+          <video data-src="assets/video/atec-stairs.mp4" poster="assets/img/atec-stairs.jpg" muted loop playsinline preload="none" aria-label="Unitree A2 with an arm climbing a flight of stairs in Isaac Sim, 6x speed"></video>
+          <video data-src="assets/video/atec-arm.mp4" poster="assets/img/atec-arm.jpg" muted loop playsinline preload="none" aria-label="Unitree A2 with an arm walking through an outdoor course in simulation"></video>
+        </div>
+        <div class="more" style="margin-top:18px"><a href="https://github.com/frankwsq242/a2-mobile-grasping" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/frankwsq242/a2-mobile-grasping/blob/main/docs/hil_sil.md" target="_blank" rel="noopener">Testing ↗</a></div>
+      </article>
+    </section>
+
+    <section class="block" id="learning">
+      <h2 class="label"><span>03</span>Robot learning</h2>
+      <ul class="wins" style="margin-bottom:64px">
+        <li><span class="what-l">Stairs</span><span class="from">fell 1 in 5 runs</span><span class="arr">→</span><span class="to">no falls, zero-shot on hardware</span></li>
+        <li><span class="what-l">Grasping</span><span class="from">2 in 3</span><span class="arr">→</span><span class="to">9 in 10, from better data</span></li>
+      </ul>
+      <article class="project">
+        <h3>Quadruped juggling · MEng capstone</h3>
+        <div class="vis">
+          <video data-src="assets/video/juggle-mujoco.mp4" poster="assets/img/juggle-mujoco.jpg" muted loop playsinline preload="none" aria-label="Go1 walking forward while bouncing a ball in MuJoCo"></video>
+        </div>
+        <div class="more" style="margin-top:18px"><a href="https://github.com/frankwsq242/hierarchical-quadrupedal-juggling" target="_blank" rel="noopener">Code ↗</a></div>
+      </article>
+    </section>
+
+    <section class="block" id="experience">
+      <h2 class="label"><span>04</span>Experience</h2>
+      <ul class="rows">
+        <li><div class="when">2026 –</div><div class="what"><b>Alchedata</b> <i>· Founding Engineer</i></div></li>
+        <li><div class="when">2026 –</div><div class="what"><b>Hybrid Robotics Lab, UC Berkeley</b> <i>· Research Assistant (part-time)</i></div></li>
+        <li><div class="when">2026</div><div class="what"><b>Omnivision</b> <i>· Simulation Optimization Intern, CTO office</i></div></li>
+        <li><div class="when">2026</div><div class="what"><b>ATEC 2026 Robotics Challenge</b> <i>· Simulation &amp; RL Infrastructure Lead</i></div></li>
+        <li><div class="when">2025 – 26</div><div class="what"><b>Hybrid Robotics Lab, UC Berkeley</b> <i>· Graduate Student Researcher</i></div></li>
+        <li><div class="when">2025</div><div class="what"><b>Astemo</b> <i>· ADAS Design Engineer Intern</i></div></li>
+        <li><div class="when">2023 – 24</div><div class="what"><b>Intelligent Robot &amp; Autonomy Lab, U-M</b> <i>· Control Algorithm Developer</i></div></li>
+      </ul>
+    </section>
+
+    <section class="block" id="education">
+      <h2 class="label"><span>05</span>Education</h2>
+      <ul class="edu">
+        <li>
+          <div class="logo"><img src="assets/logos/berkeley.svg" alt="University of California, Berkeley"></div>
+          <h4>Master of Engineering</h4>
+          <p>Mechanical Engineering, robotics · <span class="yr">2026</span></p>
+        </li>
+        <li>
+          <div class="logo"><img class="umich" src="assets/logos/michigan.svg" alt="University of Michigan"></div>
+          <h4>Bachelor of Science in Engineering</h4>
+          <p>Computer Engineering · <span class="yr">2024</span></p>
+        </li>
+      </ul>
+    </section>
+
+    <footer><span>© 2026 Siqi (Frank) Wang</span><span>Videos are simulation. University marks belong to their universities.</span></footer>
+  </main>
+</div>
+
+<script>
+  // Videos load and play only while on screen; posters stand in otherwise (and for reduced motion).
+  (function () {
+    var vids = document.querySelectorAll("video[data-src]");
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!("IntersectionObserver" in window)) { vids.forEach(function (v) { v.src = v.dataset.src; if (!still) v.play(); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!still) { var p = v.play(); if (p) p.catch(function () {}); } }
+        else if (v.src) v.pause();
+      });
+    }, { rootMargin: "200px 0px" });
+    vids.forEach(function (v) { io.observe(v); });
+
+    // Highlight the section in view in the side navigation (the last one once the page bottom is reached).
+    var links = document.querySelectorAll(".nav a"), secs = document.querySelectorAll("section.block"), tick = false;
+    function mark() {
+      tick = false;
+      var cur = -1, atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      secs.forEach(function (s, i) { if (s.getBoundingClientRect().top < window.innerHeight * 0.45) cur = i; });
+      if (atEnd) cur = secs.length - 1;
+      links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+    }
+    window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+  })();
+</script>
+</body>
+</html>
